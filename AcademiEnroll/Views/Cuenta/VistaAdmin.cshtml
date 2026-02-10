@@ -1,0 +1,354 @@
+﻿@model AcademiEnroll.Models.DashBoard
+
+@{
+    ViewData["Title"] = "Panel de Control";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Estilos {
+    <style>
+        /* Encabezado del Panel */
+        .dashboard-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 2.5rem 2rem;
+            border-radius: 1rem;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dashboard-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+            transform: translate(30%, -30%);
+        }
+
+        .dashboard-header h1 {
+            color: white;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0 0 0.5rem 0;
+            position: relative;
+            z-index: 1;
+        }
+
+        .dashboard-header p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 1.1rem;
+            margin: 0;
+            font-weight: 300;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Contenedor de tarjetas */
+        .stats-container {
+            margin-bottom: 2rem;
+        }
+
+        /* Tarjetas mejoradas */
+        .stat-card {
+            background: white;
+            border-radius: 1.25rem;
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            border: none;
+            height: 100%;
+            min-height: 180px;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Icono de fondo decorativo */
+        .stat-card-icon {
+            position: absolute;
+            right: 1.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 5rem;
+            opacity: 0.08;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover .stat-card-icon {
+            opacity: 0.12;
+            transform: translateY(-50%) scale(1.1);
+        }
+
+        /* Contenido de la tarjeta */
+        .stat-card-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat-card-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.75rem;
+            opacity: 0.7;
+        }
+
+        .stat-card-value {
+            font-size: 3rem;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card-description {
+            font-size: 0.85rem;
+            opacity: 0.6;
+            margin: 0;
+        }
+
+        /* Colores de las tarjetas */
+        .stat-card-primary {
+            border-left: 4px solid #667eea;
+        }
+
+        .stat-card-primary .stat-card-label,
+        .stat-card-primary .stat-card-value {
+            color: #667eea;
+        }
+
+        .stat-card-primary .stat-card-icon {
+            color: #667eea;
+        }
+
+        .stat-card-secondary {
+            border-left: 4px solid #764ba2;
+        }
+
+        .stat-card-secondary .stat-card-label,
+        .stat-card-secondary .stat-card-value {
+            color: #764ba2;
+        }
+
+        .stat-card-secondary .stat-card-icon {
+            color: #764ba2;
+        }
+
+        .stat-card-success {
+            border-left: 4px solid #10b981;
+        }
+
+        .stat-card-success .stat-card-label,
+        .stat-card-success .stat-card-value {
+            color: #10b981;
+        }
+
+        .stat-card-success .stat-card-icon {
+            color: #10b981;
+        }
+
+        .stat-card-danger {
+            border-left: 4px solid #ef4444;
+        }
+
+        .stat-card-danger .stat-card-label,
+        .stat-card-danger .stat-card-value {
+            color: #ef4444;
+        }
+
+        .stat-card-danger .stat-card-icon {
+            color: #ef4444;
+        }
+
+        .stat-card-warning {
+            border-left: 4px solid #f59e0b;
+        }
+
+        .stat-card-warning .stat-card-label,
+        .stat-card-warning .stat-card-value {
+            color: #f59e0b;
+        }
+
+        .stat-card-warning .stat-card-icon {
+            color: #f59e0b;
+        }
+
+        .stat-card-info {
+            border-left: 4px solid #3b82f6;
+        }
+
+        .stat-card-info .stat-card-label,
+        .stat-card-info .stat-card-value {
+            color: #3b82f6;
+        }
+
+        .stat-card-info .stat-card-icon {
+            color: #3b82f6;
+        }
+
+        /* Información contextual */
+        .dashboard-info {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 1.25rem 1.5rem;
+            border-radius: 0.75rem;
+            margin-top: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .dashboard-info p {
+            margin: 0;
+            color: #6c757d;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .dashboard-info i {
+            color: #667eea;
+            font-size: 1.1rem;
+        }
+
+        /* Footer discreto */
+        .dashboard-footer {
+            text-align: center;
+            padding: 2rem 0 1rem 0;
+            margin-top: 3rem;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .dashboard-footer p {
+            color: #adb5bd;
+            font-size: 0.85rem;
+            margin: 0;
+        }
+
+        /* Responsive */
+        @@media (max-width: 768px) {
+            .dashboard-header h1 {
+                font-size: 2rem;
+            }
+
+            .dashboard-header p {
+                font-size: 1rem;
+            }
+
+            .stat-card-value {
+                font-size: 2.5rem;
+            }
+
+            .stat-card-icon {
+                font-size: 4rem;
+            }
+        }
+    </style>
+}
+
+<!-- Encabezado del Panel -->
+<div class="dashboard-header">
+    <h1><i class="fas fa-chart-line me-3"></i>Panel de Control</h1>
+    <p>Resumen general del sistema académico AcademiEnroll</p>
+</div>
+
+<!-- Tarjetas de Estadísticas -->
+<div class="stats-container">
+    <div class="row">
+        <!-- Tarjeta: Docentes -->
+        <div class="col-xl-4 col-md-6">
+            <div class="stat-card stat-card-primary">
+                <i class="fas fa-chalkboard-teacher stat-card-icon"></i>
+                <div class="stat-card-content">
+                    <div class="stat-card-label">Docentes Registrados</div>
+                    <div class="stat-card-value" id="totalDocentes">@Model.TotalDocentes</div>
+                    <p class="stat-card-description">Personal académico activo</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tarjeta: Estudiantes -->
+        <div class="col-xl-4 col-md-6">
+            <div class="stat-card stat-card-secondary">
+                <i class="fas fa-user-graduate stat-card-icon"></i>
+                <div class="stat-card-content">
+                    <div class="stat-card-label">Estudiantes Inscritos</div>
+                    <div class="stat-card-value" id="totalEstudiantes">@Model.TotalEstudiantes</div>
+                    <p class="stat-card-description">Alumnos en el sistema</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tarjeta: Aprobados -->
+        <div class="col-xl-4 col-md-6">
+            <div class="stat-card stat-card-success">
+                <i class="fas fa-user-check stat-card-icon"></i>
+                <div class="stat-card-content">
+                    <div class="stat-card-label">Alumnos Aprobados</div>
+                    <div class="stat-card-value" id="totalAprobados">@Model.TotalAprobados</div>
+                    <p class="stat-card-description">Rendimiento positivo</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Tarjeta: Reprobados -->
+        <div class="col-xl-4 col-md-6">
+            <div class="stat-card stat-card-danger">
+                <i class="fas fa-user-times stat-card-icon"></i>
+                <div class="stat-card-content">
+                    <div class="stat-card-label">Alumnos Reprobados</div>
+                    <div class="stat-card-value" id="totalReprobados">@Model.TotalReprobados</div>
+                    <p class="stat-card-description">Requieren atención</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tarjeta: Materias -->
+        <div class="col-xl-4 col-md-6">
+            <div class="stat-card stat-card-warning">
+                <i class="fas fa-book stat-card-icon"></i>
+                <div class="stat-card-content">
+                    <div class="stat-card-label">Materias Impartidas</div>
+                    <div class="stat-card-value" id="totalMaterias">@Model.TotalMaterias</div>
+                    <p class="stat-card-description">Catálogo académico</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tarjeta: Usuarios -->
+        <div class="col-xl-4 col-md-6">
+            <div class="stat-card stat-card-info">
+                <i class="fas fa-users stat-card-icon"></i>
+                <div class="stat-card-content">
+                    <div class="stat-card-label">Total de Usuarios</div>
+                    <div class="stat-card-value" id="totalUsuarios">@Model.TotalUsuarios</div>
+                    <p class="stat-card-description">Usuarios del sistema</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Información Contextual -->
+<div class="dashboard-info">
+    <p>
+        <i class="fas fa-info-circle"></i>
+        <span>Los datos mostrados están actualizados en tiempo real y reflejan el estado actual del sistema académico.</span>
+    </p>
+</div>
+
+<!-- Footer Discreto -->
+<div class="dashboard-footer">
+    <p>&copy; 2024 AcademiEnroll - Sistema de Gestión Académica</p>
+</div>

@@ -1,0 +1,44 @@
+@model AcademiEnroll.Models.Carrera
+
+@{
+    ViewData["Title"] = "Eliminar Carrera";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm border-0 rounded-3 mt-4 border-danger">
+            <div class="card-header bg-danger text-white py-3 border-0">
+                <h4 class="mb-0">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Eliminar Carrera
+                </h4>
+            </div>
+            <div class="card-body p-4 text-center">
+                <h5 class="card-title mb-4">¿Estás seguro de que quieres eliminar esta carrera?</h5>
+                
+                <div class="alert alert-warning">
+                    <i class="fas fa-info-circle me-1"></i>
+                    Esta acción no se puede deshacer. Los estudiantes asignados a esta carrera quedarán sin asignación.
+                </div>
+
+                <div class="mb-4 text-start p-3 bg-light rounded">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4 text-secondary">@Html.DisplayNameFor(model => model.Nombre)</dt>
+                        <dd class="col-sm-8 fw-bold">@Html.DisplayFor(model => model.Nombre)</dd>
+                        
+                        <dt class="col-sm-4 text-secondary">@Html.DisplayNameFor(model => model.Codigo)</dt>
+                        <dd class="col-sm-8">@Html.DisplayFor(model => model.Codigo)</dd>
+                    </dl>
+                </div>
+
+                <form asp-action="Delete">
+                    <input type="hidden" asp-for="IdCarrera" />
+                    <div class="d-grid gap-2 d-md-block">
+                        <button type="submit" class="btn btn-danger btn-lg px-5">Eliminar</button>
+                        <a asp-action="Index" class="btn btn-light btn-lg px-5">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

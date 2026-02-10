@@ -1,0 +1,159 @@
+﻿@model AcademiEnroll.Models.PeriodoGlobal
+
+@{
+    ViewData["Title"] = "Gestión de Períodos Académicos";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Estilos {
+    <style>
+        .breadcrumb-custom { background-color: transparent; padding: 0.5rem 0; margin-bottom: 1.5rem; font-size: 0.875rem; }
+        .breadcrumb-custom .breadcrumb-item a { color: #0d6efd; text-decoration: none; }
+        .breadcrumb-custom .breadcrumb-item a:hover { text-decoration: underline; }
+        .breadcrumb-custom .breadcrumb-item i { color: #0d6efd; margin-right: 4px; }
+        .breadcrumb-custom .breadcrumb-item + .breadcrumb-item::before { content: "›"; color: #6c757d; font-size: 1.2rem; vertical-align: middle; line-height: 1; }
+        
+        .card-header-custom { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 0.5rem 0.5rem 0 0 !important; padding: 1.5rem; }
+        .card-custom { border: none; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075); border-radius: 0.5rem; margin-bottom: 1.5rem; }
+        
+        .periodo-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 3rem 2rem;
+            border-radius: 1rem;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+            margin: 2rem 0;
+        }
+        
+        .periodo-label {
+            font-size: 1rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0.9;
+            margin-bottom: 1rem;
+        }
+        
+        .periodo-value {
+            font-size: 4rem;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 0.5rem;
+        }
+        
+        .periodo-description {
+            font-size: 0.95rem;
+            opacity: 0.85;
+            margin-top: 1rem;
+        }
+        
+        .info-card {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            margin: 2rem 0;
+        }
+        
+        .info-card h5 {
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        
+        .info-card ul {
+            margin-bottom: 0;
+        }
+        
+        .info-card li {
+            margin-bottom: 0.5rem;
+            color: #495057;
+        }
+        
+        .btn-edit-periodo {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-edit-periodo:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+        
+        .action-section {
+            text-align: center;
+            margin-top: 2rem;
+        }
+    </style>
+}
+
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb breadcrumb-custom">
+        <li class="breadcrumb-item"><a href="@Url.Action("VistaAdmin", "Cuenta")"><i class="fas fa-home"></i> Inicio</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Períodos Académicos</li>
+    </ol>
+</nav>
+
+<!-- Mensajes de éxito/error -->
+@if (TempData["Message"] != null)
+{
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script type="text/javascript">
+        Swal.fire({
+            title: 'Información',
+            text: '@Html.Raw(TempData["Message"])',
+            icon: '@TempData["MessageType"]',
+            confirmButtonText: 'Ok',
+            confirmButtonColor: '#667eea'
+        });
+    </script>
+}
+
+<!-- Card Principal -->
+<div class="card card-custom">
+    <div class="card-header-custom">
+        <h4 class="mb-0"><i class="fas fa-calendar-alt me-2"></i>Gestión de Períodos Académicos</h4>
+    </div>
+    
+    <div class="card-body p-4">
+        <!-- Display del Período Actual -->
+        <div class="periodo-display">
+            <div class="periodo-label">
+                <i class="fas fa-calendar-check me-2"></i>Período Académico Actual
+            </div>
+            <div class="periodo-value">
+                Período @(Model?.Periodo ?? 1)
+            </div>
+            <div class="periodo-description">
+                <i class="fas fa-info-circle me-2"></i>Este es el período activo para el registro de notas
+            </div>
+        </div>
+        
+        <!-- Información sobre períodos -->
+        <div class="info-card">
+            <h5><i class="fas fa-lightbulb me-2"></i>Información sobre Períodos</h5>
+            <ul>
+                <li><strong>Período 1:</strong> Al establecer el período 1, se retiran automáticamente las materias completadas (5 notas registradas)</li>
+                <li><strong>Períodos 2-5:</strong> Períodos intermedios para el registro continuo de notas</li>
+                <li><strong>Cambio de período:</strong> Afecta el sistema de registro de notas para todos los docentes</li>
+                <li><strong>Importante:</strong> Asegúrese de comunicar el cambio de período a todo el personal docente</li>
+            </ul>
+        </div>
+        
+        <!-- Botón de acción -->
+        <div class="action-section">
+            <a asp-action="Edit" class="btn btn-edit-periodo">
+                <i class="fas fa-edit me-2"></i>Cambiar Período Académico
+            </a>
+        </div>
+    </div>
+</div>

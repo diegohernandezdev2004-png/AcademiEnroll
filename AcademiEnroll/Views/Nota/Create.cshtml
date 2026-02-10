@@ -1,0 +1,73 @@
+﻿@model AcademiEnroll.Models.Nota
+
+@{
+    ViewData["Title"] = "Crear Nota";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<h1>Cargar Nota</h1>
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create" method="post">
+            <div class="form-group">
+                <label asp-for="NombreEstudiante" class="form-label"></label>
+                <select id="selectEstudiante" asp-for="NombreEstudiante" class="form-control" asp-items="ViewBag.Estudiantes">
+                    <option value="">-- Seleccione un estudiante --</option>
+                </select>
+                <span asp-validation-for="NombreEstudiante" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="NombreAsignatura" class="control-label"></label>
+                <select id="selectMaterias" asp-for="NombreAsignatura" class="form-control">
+                    <option value="">Seleccione una Asignatura</option>
+                </select>
+                <span asp-validation-for="NombreAsignatura" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Calificacion" class="form-label"></label>
+                <input asp-for="Calificacion" class="form-control" type="number" step="0.01" min="0" max="10" />
+                <span asp-validation-for="Calificacion" class="text-danger"></span>
+            </div>
+
+            <input type="hidden" asp-for="IdDocente" />
+
+            <button type="submit" class="btn btn-success mt-3">Guardar</button>
+            <a asp-action="Index" class="btn btn-secondary mt-3">Cancelar</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.getElementById("selectEstudiante").addEventListener("change", function () {
+            const estudianteId = this.value;
+            const materiasDropdown = document.getElementById("selectMaterias");
+
+            if (estudianteId) {
+                fetch(`/Nota/GetMateriasPorEstudiante?estudianteId=${estudianteId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        materiasDropdown.innerHTML = '<option value="">Seleccione una Asignatura</option>';
+                        data.forEach(materia => {
+                            const option = document.createElement("option");
+                            option.value = materia.id;
+                            option.textContent = materia.nombre;
+                            materiasDropdown.appendChild(option);
+                        });
+                    })
+                    .catch(error => console.error("Error al obtener materias:", error));
+            } else {
+                materiasDropdown.innerHTML = '<option value="">Seleccione una Asignatura</option>';
+            }
+        });
+    </script>
+}
+
+
+
+

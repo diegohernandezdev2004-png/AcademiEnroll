@@ -1,0 +1,322 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - AcademiEnroll</title>
+    <link href="~/images/logo/logo_pestaña.png" rel="icon" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/AcademiEnroll.styles.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdn.datatables.net/2.1.8/css/dataTables.dataTables.min.css">
+    <link rel="stylesheet" href="~/lib/font-awesome/css/all.css">
+    @await RenderSectionAsync("Estilos", required: false)
+    
+    <style>
+        /* Estilos para el botón de modo oscuro */
+        .theme-toggle {
+            background: none;
+            border: none;
+            color: #495057;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            margin-left: 1rem;
+            transition: all 0.3s ease;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .theme-toggle:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+            transform: rotate(20deg);
+        }
+        
+        /* Modo Oscuro */
+        body.dark-mode {
+            background-color: #1a1a2e;
+            color: #eee;
+        }
+        
+        body.dark-mode .navbar {
+            background-color: #16213e !important;
+            border-bottom-color: #0f3460 !important;
+        }
+        
+        body.dark-mode .navbar-light .navbar-nav .nav-link {
+            color: #eee !important;
+        }
+        
+        body.dark-mode .navbar-light .navbar-nav .nav-link:hover {
+            color: #667eea !important;
+        }
+        
+        body.dark-mode .theme-toggle {
+            color: #ffd700;
+        }
+        
+        body.dark-mode .theme-toggle:hover {
+            background-color: rgba(255, 215, 0, 0.1);
+        }
+        
+        body.dark-mode .card,
+        body.dark-mode .card-custom {
+            background-color: #16213e;
+            color: #eee;
+            border-color: #0f3460;
+        }
+        
+        body.dark-mode .table {
+            color: #eee;
+            background-color: #16213e;
+        }
+        
+        body.dark-mode .table-custom tbody tr:hover {
+            background-color: #0f3460 !important;
+        }
+        
+        body.dark-mode .table-custom thead th {
+            background-color: #0f3460;
+            color: #eee;
+        }
+        
+        body.dark-mode .table-custom tbody td {
+            border-bottom-color: #0f3460;
+        }
+        
+        body.dark-mode .form-control,
+        body.dark-mode .form-select {
+            background-color: #0f3460;
+            color: #eee;
+            border-color: #1a1a2e;
+        }
+        
+        body.dark-mode .form-control:focus,
+        body.dark-mode .form-select:focus {
+            background-color: #0f3460;
+            color: #eee;
+            border-color: #667eea;
+        }
+        
+        body.dark-mode .modal-content {
+            background-color: #16213e;
+            color: #eee;
+        }
+        
+        body.dark-mode .modal-footer {
+            border-top-color: #0f3460;
+        }
+        
+        body.dark-mode .dropdown-menu {
+            background-color: #16213e;
+            border-color: #0f3460;
+        }
+        
+        body.dark-mode .dropdown-item {
+            color: #eee;
+        }
+        
+        body.dark-mode .dropdown-item:hover {
+            background-color: #0f3460;
+            color: #667eea;
+        }
+        
+        body.dark-mode .breadcrumb {
+            background-color: transparent;
+        }
+        
+        body.dark-mode .breadcrumb-item a {
+            color: #667eea;
+        }
+        
+        body.dark-mode .breadcrumb-item.active {
+            color: #aaa;
+        }
+        
+        body.dark-mode .alert {
+            background-color: #0f3460;
+            border-color: #1a1a2e;
+            color: #eee;
+        }
+        
+        body.dark-mode .footer {
+            background-color: #16213e;
+            border-top-color: #0f3460;
+            color: #aaa;
+        }
+        
+        body.dark-mode .btn-secondary {
+            background-color: #0f3460;
+            border-color: #0f3460;
+        }
+        
+        body.dark-mode .btn-secondary:hover {
+            background-color: #1a1a2e;
+            border-color: #1a1a2e;
+        }
+        
+        body.dark-mode .toolbar {
+            background-color: #0f3460;
+            border-bottom-color: #1a1a2e;
+        }
+        
+        body.dark-mode .info-card,
+        body.dark-mode .form-section {
+            background-color: #0f3460;
+        }
+        
+        body.dark-mode .details-card {
+            background-color: #0f3460;
+            border-color: #1a1a2e;
+        }
+        
+        body.dark-mode .details-card-header {
+            background: linear-gradient(135deg, #0f3460 0%, #1a1a2e 100%);
+        }
+        
+        body.dark-mode .stat-card {
+            background-color: #16213e;
+            border-color: #0f3460;
+        }
+        
+        /* Animación de transición suave */
+        body {
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        
+        .navbar,
+        .card,
+        .table,
+        .form-control,
+        .modal-content,
+        .dropdown-menu {
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+    </style>
+
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
+            <div class="container-fluid">
+                <div class="navbar-brand">
+                    <img src="~/images/logo/Logonav.png" alt="Logo de la academia" width="100"/>
+                </div>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        @if (User.Identity.IsAuthenticated)
+                        {
+                            var rolClaim = User.FindFirst("Rol");
+                            if (rolClaim != null)
+                            {
+                                var rol = rolClaim.Value;
+                                if (rol == "Administrador")
+                                {
+                                    <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Cuenta" asp-action="VistaAdmin"><i class="fas fa-home me-1"></i>Inicio</a></li>
+                                    <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Docente" asp-action="Index"><i class="fas fa-chalkboard-teacher me-1"></i>Docentes</a></li>
+                                    <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Estudiante" asp-action="Index"><i class="fas fa-user-graduate me-1"></i>Estudiantes</a></li>
+                                    <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Nota" asp-action="Index"><i class="fas fa-clipboard-list me-1"></i>Notas</a></li>
+                                    <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Materias" asp-action="Index"><i class="fas fa-book me-1"></i>Materias</a></li>
+                                    <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Carreras" asp-action="Index"><i class="fas fa-graduation-cap me-1"></i>Carreras</a></li>
+                                    <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Facultades" asp-action="Index"><i class="fas fa-university me-1"></i>Facultades</a></li>
+                                    <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="PeriodoGlobal" asp-action="Index"><i class="fas fa-calendar-alt me-1"></i>Períodos</a></li>
+                                }
+                                else if (rol == "Docente")
+                                {
+                                    <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Cuenta" asp-action="VistaDocente"><i class="fas fa-home me-1"></i>Inicio</a></li>
+                                    <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Nota" asp-action="Index"><i class="fas fa-clipboard-list me-1"></i>Notas</a></li>
+                                }
+                                else if (rol == "Estudiante")
+                                {
+                                    <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Cuenta" asp-action="VistaEstudiante"><i class="fas fa-home me-1"></i>Inicio</a></li>
+                                    <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Inscripcion" asp-action="Index"><i class="fas fa-pen-fancy me-1"></i>Inscribir</a></li>
+                                    <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Nota" asp-action="Index"><i class="fas fa-clipboard-list me-1"></i>Mis Notas</a></li>
+                                }
+                                
+                                <!-- Menú Común para todos -->
+                                <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Usuario" asp-action="Index"><i class="fas fa-users me-1"></i>Comunidad</a></li>
+                                <li class="nav-item"><a class="nav-link text-dark" asp-area="" asp-controller="Mensajes" asp-action="Index"><i class="fas fa-envelope me-1"></i>Mensajes</a></li>
+                            }
+                        }
+                    </ul>
+                    <div class="d-flex align-items-center">
+                        <!-- Botón de Modo Oscuro -->
+                        <button id="themeToggle" class="theme-toggle" title="Cambiar tema">
+                            <i class="fas fa-moon"></i>
+                        </button>
+                        
+                        <!-- Menú de Usuario -->
+                        <div class="dropdown">
+                        <a class="nav-link dropdown-toggle text-dark" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            @User.Identity.Name
+                            <img src="~/images/userlogo.png" style="width:30px" />
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-end shadow animated--grow-in" aria-labelledby="userDropdown">
+                            <a class="dropdown-item" href="@Url.Action("Perfil", "Cuenta")"><i class="fas fa-id-card fa-sm fa-fw mr-2 text-gray-400"></i>Perfil</a>
+                            <div class="dropdown-divider"></div>
+                            <form method="post" asp-controller="Home" asp-action="Salir">
+                                <button type="submit" class="dropdown-item">Cerrar Sesión</button>
+                            </form>
+                        </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container container-custom">
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-muted">
+        <div class="container">
+            &copy; 2024 - AcademiEnroll - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+        </div>
+    </footer>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
+    <script>
+        // Script para el modo oscuro
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+        const icon = themeToggle.querySelector('i');
+        
+        // Cargar preferencia guardada
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'dark') {
+            body.classList.add('dark-mode');
+            icon.classList.remove('fa-moon');
+            icon.classList.add('fa-sun');
+        }
+        
+        // Toggle del tema
+        themeToggle.addEventListener('click', function() {
+            body.classList.toggle('dark-mode');
+            
+            if (body.classList.contains('dark-mode')) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+                localStorage.setItem('theme', 'light');
+            }
+        });
+    </script>
+    
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

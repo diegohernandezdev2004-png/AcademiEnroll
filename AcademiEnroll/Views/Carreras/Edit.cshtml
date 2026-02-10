@@ -1,0 +1,53 @@
+@model AcademiEnroll.Models.Carrera
+
+@{
+    ViewData["Title"] = "Editar Carrera";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm border-0 rounded-3 mt-4">
+            <div class="card-header bg-white py-3 border-0">
+                <h4 class="mb-0 text-primary">
+                    <i class="fas fa-edit me-2"></i>Editar Carrera
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Edit">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    <input type="hidden" asp-for="IdCarrera" />
+                    
+                    <div class="form-floating mb-3">
+                        <input asp-for="Nombre" class="form-control" placeholder="Nombre de la carrera" />
+                        <label asp-for="Nombre"></label>
+                        <span asp-validation-for="Nombre" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input asp-for="Codigo" class="form-control" placeholder="Código (ej. ISC-2023)" />
+                        <label asp-for="Codigo"></label>
+                        <span asp-validation-for="Codigo" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-floating mb-4">
+                        <textarea asp-for="Descripcion" class="form-control" placeholder="Breve descripción" style="height: 100px"></textarea>
+                        <label asp-for="Descripcion"></label>
+                        <span asp-validation-for="Descripcion" class="text-danger"></span>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-save me-2"></i>Guardar Cambios
+                        </button>
+                        <a asp-action="Index" class="btn btn-light">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

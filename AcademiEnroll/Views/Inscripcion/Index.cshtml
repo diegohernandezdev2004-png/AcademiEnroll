@@ -1,0 +1,656 @@
+﻿@model IEnumerable<AcademiEnroll.Models.Materia>
+@{
+    ViewData["Title"] = "Materias Disponibles";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var inscripciones = ViewBag.Inscripciones as List<AcademiEnroll.Models.Inscripciones>;
+}
+
+@section Estilos {
+    <link href="https://cdn.datatables.net/buttons/3.2.0/css/buttons.dataTables.css" rel="stylesheet" />
+    <link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet" />
+    <style>
+        .breadcrumb-custom { background-color: transparent; padding: 0.5rem 0; margin-bottom: 1.5rem; font-size: 0.875rem; }
+        .breadcrumb-custom .breadcrumb-item a { color: #0d6efd; text-decoration: none; }
+        .breadcrumb-custom .breadcrumb-item a:hover { text-decoration: underline; }
+        .breadcrumb-custom .breadcrumb-item i { color: #0d6efd; margin-right: 4px; }
+        .breadcrumb-custom .breadcrumb-item + .breadcrumb-item::before { content: "›"; color: #6c757d; font-size: 1.2rem; vertical-align: middle; line-height: 1; }
+        .card-header-custom { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 0.5rem 0.5rem 0 0 !important; padding: 1.25rem; }
+        .card-custom { border: none; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075); border-radius: 0.5rem; margin-bottom: 1.5rem; }
+        .toolbar { background-color: #f8f9fa; padding: 1rem; border-bottom: 1px solid #dee2e6; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .toolbar-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .btn-export { padding: 0.5rem 1rem; font-size: 0.875rem; border-radius: 0.375rem; border: 1px solid #dee2e6; background-color: white; color: #495057; transition: all 0.2s; }
+        .btn-export:hover { transform: translateY(-2px); box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.1); }
+        .btn-export-excel:hover { background-color: #198754; color: white; border-color: #198754; }
+        .btn-export-pdf:hover { background-color: #dc3545; color: white; border-color: #dc3545; }
+        .btn-export-print:hover { background-color: #0d6efd; color: white; border-color: #0d6efd; }
+        .table-custom { margin-bottom: 0; }
+        .table-custom thead th { background-color: #ffffff; color: #6c757d; font-weight: 600; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.8px; border-bottom: 2px solid #e9ecef; padding: 1rem 1.25rem; white-space: nowrap; }
+        .table-custom tbody tr:hover { background-color: #e7f1ff !important; box-shadow: 0 0.125rem 0.5rem rgba(102, 126, 234, 0.15); transform: translateY(-1px); }
+        .table-custom tbody td { vertical-align: middle; padding: 1.25rem 1.25rem; color: #495057; border-bottom: 1px solid #f1f3f5; }
+        .materia-nombre { font-weight: 600; color: #212529; font-size: 0.95rem; }
+        .codigo-badge { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 0.4rem 0.8rem; font-size: 0.75rem; font-weight: 500; border-radius: 1rem; display: inline-flex; align-items: center; gap: 0.25rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .docente-container { display: flex; align-items: center; gap: 0.5rem; }
+        .docente-icon { color: #adb5bd; font-size: 0.875rem; }
+        .docente-text { color: #6c757d; font-size: 0.875rem; }
+        .btn-action { padding: 0.5rem 1rem; font-size: 0.875rem; border-radius: 0.375rem; display: inline-flex; align-items: center; gap: 0.5rem; border: none; transition: all 0.2s; margin: 0 0.25rem; cursor: pointer; font-weight: 500; }
+        .btn-action:hover { transform: translateY(-2px); box-shadow: 0 0.375rem 0.75rem rgba(0, 0, 0, 0.15); }
+        .btn-action i { font-size: 0.875rem; }
+        .btn-inscribir { background-color: #667eea; color: white; }
+        .btn-inscribir:hover { background-color: #5568d3; color: white; }
+        .btn-detalles { background-color: #17a2b8; color: white; }
+        .btn-detalles:hover { background-color: #138496; color: white; }
+        .btn-retirar { background-color: #dc3545; color: white; }
+        .btn-retirar:hover { background-color: #c82333; color: white; }
+        .badge-inscrito { background-color: #10b981; color: white; padding: 0.35rem 0.75rem; font-size: 0.75rem; font-weight: 500; border-radius: 1rem; display: inline-flex; align-items: center; gap: 0.25rem; }
+        .dataTables_filter input { border-radius: 0.375rem; border: 1px solid #ced4da; padding: 0.5rem 1rem 0.5rem 2.5rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%236c757d' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: 0.75rem center; background-size: 16px; width: 250px; transition: all 0.3s; }
+        .dataTables_filter input:focus { border-color: #667eea; box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25); width: 300px; }
+        .dataTables_wrapper .dataTables_length { display: none !important; }
+        
+        /* Estilos para el modal de detalles */
+        .modal-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 0.5rem 0.5rem 0 0; }
+        .modal-header .btn-close { filter: brightness(0) invert(1); }
+        .details-card { background: #ffffff; border-radius: 0.75rem; overflow: hidden; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); border: 1px solid #e9ecef; }
+        .details-card-header { background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); padding: 1rem 1.25rem; font-weight: 600; color: #495057; font-size: 0.95rem; border-bottom: 2px solid #dee2e6; display: flex; align-items: center; }
+        .details-card-header i { color: #667eea; font-size: 1.1rem; }
+        .details-card-body { padding: 1.5rem 1.25rem; }
+        .detail-item { margin-bottom: 1.25rem; padding-bottom: 1.25rem; border-bottom: 1px solid #f1f3f5; }
+        .detail-item:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+        .detail-label { font-weight: 600; color: #6c757d; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem; display: flex; align-items: center; }
+        .detail-label i { font-size: 1rem; }
+        .detail-value { font-size: 1rem; color: #212529; font-weight: 500; padding-left: 1.75rem; }
+        .codigo-badge-modal { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 0.5rem 1rem; border-radius: 0.5rem; font-family: 'Courier New', Courier, monospace; font-weight: 600; font-size: 1rem; display: inline-block; box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3); }
+        .docente-badge-modal { background: linear-gradient(135deg, #17a2b8 0%, #138496 100%); color: white; padding: 0.5rem 1rem; border-radius: 0.5rem; font-weight: 500; font-size: 0.95rem; display: inline-block; box-shadow: 0 2px 8px rgba(23, 162, 184, 0.3); }
+        .modal-content { animation: slideIn 0.3s ease-out; }
+        @@keyframes slideIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+        
+        @@media (max-width: 768px) { .toolbar { flex-direction: column; align-items: stretch; } .toolbar-actions { justify-content: center; } .card-header-custom { flex-direction: column; gap: 1rem; } }
+    </style>
+}
+
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb breadcrumb-custom">
+        <li class="breadcrumb-item"><a href="@Url.Action("VistaEstudiante", "Cuenta")"><i class="fas fa-home"></i> Inicio</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Materias Disponibles</li>
+    </ol>
+</nav>
+
+<!-- Mensajes de éxito o error -->
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-circle me-2"></i>@TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+<!-- Card Principal -->
+<div class="card card-custom">
+    <!-- Header con título -->
+    <div class="card-header-custom d-flex justify-content-between align-items-center">
+        <h4 class="mb-0"><i class="fas fa-book-open me-2"></i>Materias Disponibles para Inscripción</h4>
+    </div>
+
+    <!-- Toolbar con botones de exportación y buscador -->
+    <div class="toolbar">
+        <div class="toolbar-actions">
+            <!-- Comprobante PDF Button -->
+             <button id="btnComprobante" class="btn btn-export btn-primary-custom" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none;">
+                <i class="fas fa-file-contract me-1"></i> Comprobante de Inscripción
+            </button>
+        </div>
+        <div id="searchContainer"></div>
+    </div>
+
+    <!-- Tabla -->
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table id="materias" class="table table-custom">
+                <thead>
+                    <tr>
+                        <th>Materia</th>
+                        <th>Código</th>
+                        <th>Docente</th>
+                        <th>Horario</th>
+                        <th>Estado</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var materia in Model)
+                    {
+                        var estaInscrito = inscripciones.Any(i => i.IdMateria == materia.Id);
+                        <tr>
+                            <td>
+                                <div class="materia-nombre">@materia.Nombre</div>
+                            </td>
+                            <td>
+                                <span class="codigo-badge">
+                                    <i class="fas fa-hashtag"></i>@materia.Codigo
+                                </span>
+                            </td>
+                            <td>
+                                <div class="docente-container">
+                                    <i class="fas fa-chalkboard-teacher docente-icon"></i>
+                                    <span class="docente-text">@materia.Docente.Nombre</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="schedule-info">
+                                    <i class="far fa-clock text-muted me-1"></i>
+                                    @if(!string.IsNullOrEmpty(materia.DiaSemana))
+                                    {
+                                        <span>@materia.DiaSemana @materia.HoraInicio - @materia.HoraFin</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted fst-italic">No definido</span>
+                                    }
+                                </div>
+                            </td>
+                            <td>
+                                @if (estaInscrito)
+                                {
+                                    <span class="badge-inscrito">
+                                        <i class="fas fa-check-circle"></i> Inscrito
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted" style="font-size: 0.875rem;">
+                                        <i class="fas fa-circle" style="font-size: 0.5rem; vertical-align: middle;"></i> Disponible
+                                    </span>
+                                }
+                            </td>
+                            <td class="text-center">
+                                @if (estaInscrito)
+                                {
+                                    <button class="btn-action btn-detalles btn-details-modal" data-id="@materia.Id">
+                                        <i class="fas fa-eye"></i> Ver Detalles
+                                    </button>
+                                    
+                                    @if(ViewBag.InscripcionesAbiertas)
+                                    {
+                                        <form method="post" asp-action="Retirar" asp-route-id="@materia.Id" style="display:inline;" class="form-retirar">
+                                            <button type="submit" class="btn-action btn-retirar">
+                                                <i class="fas fa-times-circle"></i> Retirar
+                                            </button>
+                                        </form>
+                                    }
+                                }
+                                else
+                                {
+                                    @if(ViewBag.InscripcionesAbiertas)
+                                    {
+                                        <button type="button" class="btn-action btn-inscribir btn-inscribir-modal" 
+                                                data-id="@materia.Id" 
+                                                data-nombre="@materia.Nombre" 
+                                                data-codigo="@materia.Codigo"
+                                                data-docente="@materia.Docente.Nombre"
+                                                data-dia="@materia.DiaSemana"
+                                                data-inicio="@materia.HoraInicio"
+                                                data-fin="@materia.HoraFin">
+                                            <i class="fas fa-plus-circle"></i> Inscribir
+                                        </button>
+                                    }
+                                    <button class="btn-action btn-detalles btn-details-modal" data-id="@materia.Id">
+                                        <i class="fas fa-eye"></i> Ver Detalles
+                                    </button>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Estilos para impresión -->
+<div id="section-to-print" style="display: none;">
+    @if(ViewBag.Estudiante != null)
+    {
+        <div style="font-family: 'Times New Roman', serif; padding: 40px; max-width: 900px; margin: 0 auto;">
+            <div style="text-align: center; margin-bottom: 30px;">
+                <h2 style="font-weight: bold; margin-bottom: 20px;">Comprobante de materias inscritas para el ciclo: 0@(ViewBag.PeriodoActual)-@DateTime.Now.Year.</h2>
+                
+                <div style="text-align: left; font-size: 14px; line-height: 1.6;">
+                    <div><strong>@ViewBag.Estudiante?.Nombre.ToUpper()</strong></div>
+                    <div>Carnet: @ViewBag.Estudiante?.IdEstudiante - @DateTime.Now.Year</div>
+                    <div>Carrera: INGENIERÍA EN SISTEMAS Y COMPUTACIÓN, Plan: 2023</div>
+                </div>
+            </div>
+
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: 30px; font-size: 13px;">
+                <thead>
+                    <tr style="border-bottom: 2px solid #000;">
+                        <th style="padding: 8px; text-align: left;">Codigo</th>
+                        <th style="padding: 8px; text-align: left;">Materia</th>
+                        <th style="padding: 8px; text-align: center;">Sección</th>
+                        <th style="padding: 8px; text-align: center;">Matricula</th>
+                        <th style="padding: 8px; text-align: center;">Dias</th>
+                        <th style="padding: 8px; text-align: center;">Hora</th>
+                        <th style="padding: 8px; text-align: left;">Aula</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach(var item in inscripciones)
+                    {
+                        <tr style="border-bottom: 1px solid #eee;">
+                            <td style="padding: 10px 8px;">@item.Materia.Codigo</td>
+                            <td style="padding: 10px 8px;">@item.Materia.Nombre.ToUpper()</td>
+                            <td style="padding: 10px 8px; text-align: center;">01</td>
+                            <td style="padding: 10px 8px; text-align: center;">1</td>
+                            <td style="padding: 10px 8px; text-align: center;">@item.Materia.DiaSemana?.ToUpper()-</td>
+                            <td style="padding: 10px 8px; text-align: center;">@item.Materia.HoraInicio-@item.Materia.HoraFin</td>
+                            <td style="padding: 10px 8px;">@(item.Materia.Aula ?? "N/A")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <div style="text-align: center; margin-top: 40px; font-weight: bold;">
+                <div style="margin-bottom: 15px;">
+                    Clave de inscripción: @Guid.NewGuid().ToString().Substring(0, 8).ToUpper()-E, Fecha de inscripción: @DateTime.Now.ToString("MMM dd yyyy h:mmtt")
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<style>
+    @@media print {
+        body * {
+            visibility: hidden;
+        }
+        #section-to-print, #section-to-print * {
+            visibility: visible;
+        }
+        #section-to-print {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            display: block !important;
+        }
+    }
+</style>
+
+<!-- Modal para Detalles de Materia -->
+<div class="modal fade" id="detailsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-info-circle me-2"></i>Detalles de Materia</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <!-- Información Principal -->
+                <div class="details-card mb-4">
+                    <div class="details-card-header">
+                        <i class="fas fa-book-open me-2"></i>
+                        <span>Información General</span>
+                    </div>
+                    <div class="details-card-body">
+                        <div class="detail-item">
+                            <div class="detail-label">
+                                <i class="fas fa-tag me-2 text-primary"></i>
+                                <span>Nombre y Horario</span>
+                            </div>
+                            <div class="detail-value" id="details_Nombre"></div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">
+                                <i class="fas fa-barcode me-2 text-success"></i>
+                                <span>Código de Materia</span>
+                            </div>
+                            <div class="detail-value">
+                                <span class="codigo-badge-modal" id="details_Codigo"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Horario -->
+                <div class="details-card mb-4">
+                    <div class="details-card-header">
+                        <i class="fas fa-clock me-2"></i>
+                        <span>Horario de Clases</span>
+                    </div>
+                    <div class="details-card-body">
+                        <div class="detail-item mb-0">
+                            <div class="detail-label">
+                                <i class="fas fa-calendar-day me-2 text-warning"></i>
+                                <span>Día y Hora</span>
+                            </div>
+                            <div class="detail-value" id="details_Horario"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Información del Docente -->
+                <div class="details-card">
+                    <div class="details-card-header">
+                        <i class="fas fa-chalkboard-teacher me-2"></i>
+                        <span>Docente Responsable</span>
+                    </div>
+                    <div class="details-card-body">
+                        <div class="detail-item mb-0">
+                            <div class="detail-label">
+                                <i class="fas fa-user-tie me-2 text-info"></i>
+                                <span>Nombre del Docente</span>
+                            </div>
+                            <div class="detail-value">
+                                <span class="docente-badge-modal" id="details_Docente"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para Inscribir Materia -->
+<div class="modal fade" id="inscribirModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-user-plus me-2"></i>Confirmar Inscripción</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="alert alert-info border-0 shadow-sm mb-4">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Importante:</strong> Estás a punto de inscribirte en la siguiente materia. Por favor, verifica la información antes de confirmar.
+                </div>
+
+                <!-- Información de la Materia -->
+                <div class="details-card mb-4">
+                    <div class="details-card-header">
+                        <i class="fas fa-book-open me-2"></i>
+                        <span>Información de la Materia</span>
+                    </div>
+                    <div class="details-card-body">
+                        <div class="detail-item">
+                            <div class="detail-label">
+                                <i class="fas fa-tag me-2 text-primary"></i>
+                                <span>Nombre de la Materia</span>
+                            </div>
+                            <div class="detail-value" id="inscribir_Nombre"></div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">
+                                <i class="fas fa-barcode me-2 text-success"></i>
+                                <span>Código</span>
+                            </div>
+                            <div class="detail-value">
+                                <span class="codigo-badge-modal" id="inscribir_Codigo"></span>
+                            </div>
+                        </div>
+                        <div class="detail-item mb-0">
+                            <div class="detail-label">
+                                <i class="fas fa-chalkboard-teacher me-2 text-info"></i>
+                                <span>Docente</span>
+                            </div>
+                            <div class="detail-value">
+                                <span class="docente-badge-modal" id="inscribir_Docente"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Horario de la Materia -->
+                <div class="details-card mb-4">
+                    <div class="details-card-header">
+                        <i class="fas fa-clock me-2"></i>
+                        <span>Horario</span>
+                    </div>
+                    <div class="details-card-body">
+                        <div class="detail-item mb-0">
+                            <div class="detail-label">
+                                <i class="fas fa-calendar-alt me-2 text-warning"></i>
+                                <span>Sesión Semanal</span>
+                            </div>
+                            <div class="detail-value" id="inscribir_Horario"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer bg-light">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    <i class="fas fa-times me-2"></i>Cancelar
+                </button>
+                <form method="post" asp-action="Inscribir" id="formInscribir" style="display:inline;">
+                    <input type="hidden" name="id" id="inscribir_Id" />
+                    <button type="submit" class="btn btn-primary" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none;">
+                        <i class="fas fa-check-circle me-2"></i>Confirmar Inscripción
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.5.0/dist/sweetalert2.all.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/js/all.min.js" crossorigin="anonymous"></script>
+    <script src="//cdn.datatables.net/2.1.8/js/dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.36/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.36/vfs_fonts.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.2.0/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.2.0/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/3.2.0/js/buttons.print.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            // ... (SweetAlert config remains same) ...
+             @if (TempData["SweetAlertSuccess"] != null)
+            {
+                <text>
+                Swal.fire({
+                    icon: 'success',
+                    title: '¡Éxito!',
+                    text: '@TempData["SweetAlertSuccess"]',
+                    confirmButtonColor: '#667eea',
+                    confirmButtonText: '<i class="fas fa-check me-2"></i>Aceptar'
+                });
+                </text>
+            }
+            @if (TempData["SweetAlertError"] != null)
+            {
+                <text>
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: '@TempData["SweetAlertError"]',
+                    confirmButtonColor: '#dc3545',
+                    confirmButtonText: '<i class="fas fa-times me-2"></i>Cerrar'
+                });
+                </text>
+            }
+
+            // Configurar DataTable
+            let table = new DataTable('#materias', {
+                "language": {
+                    "url": "https://cdn.datatables.net/plug-ins/2.1.8/i18n/es-MX.json",
+                    "search": "",
+                    "searchPlaceholder": "Buscar materia...",
+                    "info": "Mostrando _START_ a _END_ de _TOTAL_ materias",
+                    "infoEmpty": "No hay materias disponibles",
+                    "infoFiltered": "(filtrado de _MAX_ materias en total)"
+                },
+                dom: "<'row'<'col-sm-12'f>>" +
+                     "<'row'<'col-sm-12'tr>>" +
+                     "<'row'<'col-sm-12 col-md-6'i><'col-sm-12 col-md-6'p>>",
+                pageLength: 10,
+                lengthChange: false,
+                order: [[0, 'asc']]
+            });
+
+            $('#searchContainer').append($('.dataTables_filter'));
+
+            // Botones de exportación
+            new $.fn.dataTable.Buttons(table, {
+                buttons: [
+                    {
+                        extend: 'pdfHtml5',
+                        text: '<i class="fas fa-file-pdf me-1"></i> PDF Lista',
+                        className: 'btn btn-export btn-export-pdf',
+                        title: 'Materias Disponibles',
+                        exportOptions: { columns: [0, 1, 2, 3] }
+                    },
+                    {
+                        extend: 'print',
+                        text: '<i class="fas fa-print me-1"></i> Imprimir Lista',
+                        className: 'btn btn-export btn-export-print',
+                        title: 'Materias Disponibles',
+                        exportOptions: { columns: [0, 1, 2, 3] }
+                    }
+                ]
+            });
+            
+            // Append buttons
+            table.buttons().container().appendTo('#custom-buttons'); // We will create this container in HTML replace
+
+            // Remove logic for old custom buttons IDs if we replace them
+            
+            // ... (Rest of JS same) ...
+
+             // Confirmación para retirar materia con SweetAlert
+            $('.form-retirar').on('submit', function(e) {
+                e.preventDefault();
+                var form = this;
+                
+                Swal.fire({
+                    title: '¿Estás seguro?',
+                    text: "¿Deseas retirar esta materia?",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#dc3545',
+                    cancelButtonColor: '#6c757d',
+                    confirmButtonText: '<i class="fas fa-check me-2"></i>Sí, retirar',
+                    cancelButtonText: '<i class="fas fa-times me-2"></i>Cancelar',
+                    reverseButtons: true
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        form.submit();
+                    }
+                });
+            });
+
+            $(document).on('click', '.btn-details-modal', function() {
+                let id = $(this).data('id');
+                $.get('@Url.Action("GetMateriaDetails", "Inscripcion")/' + id, function(data) {
+                    $('#details_Nombre').text(data.nombre);
+                    $('#details_Codigo').text(data.codigo);
+                    $('#details_Docente').text(data.nombreDocente);
+                    
+                    if (data.diaSemana && data.diaSemana !== "N/A") {
+                        $('#details_Horario').text(data.diaSemana + " " + data.horaInicio + " - " + data.horaFin);
+                    } else {
+                        $('#details_Horario').html('<span class="text-muted fst-italic">No definido</span>');
+                    }
+                    
+                    $('#detailsModal').modal('show');
+                });
+            });
+
+             // Manejador para abrir modal de inscripción
+            $(document).on('click', '.btn-inscribir-modal', function() {
+                let id = $(this).data('id');
+                let nombre = $(this).data('nombre');
+                let codigo = $(this).data('codigo');
+                let docente = $(this).data('docente');
+                let dia = $(this).data('dia');
+                let inicio = $(this).data('inicio');
+                let fin = $(this).data('fin');
+
+                // Llenar los datos en el modal
+                $('#inscribir_Id').val(id);
+                $('#inscribir_Nombre').text(nombre);
+                $('#inscribir_Codigo').text(codigo);
+                $('#inscribir_Docente').text(docente);
+
+                if (dia && dia !== "") {
+                    $('#inscribir_Horario').text(dia + " " + inicio + " - " + fin);
+                } else {
+                    $('#inscribir_Horario').html('<span class="text-muted fst-italic">No definido</span>');
+                }
+
+                // Mostrar el modal
+                $('#inscribirModal').modal('show');
+            });
+
+            // Manejo AJAX para el formulario de inscripción
+            $('#formInscribir').on('submit', function(e) {
+                e.preventDefault();
+                var form = $(this);
+                
+                $.ajax({
+                    url: form.attr('action'),
+                    type: 'POST',
+                    data: form.serialize(),
+                    success: function(response) {
+                        $('#inscribirModal').modal('hide');
+                        if (response.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: '¡Éxito!',
+                                text: response.message,
+                                confirmButtonColor: '#667eea',
+                                confirmButtonText: '<i class="fas fa-check me-2"></i>Aceptar'
+                            }).then((result) => {
+                                location.reload(); // Recargar para actualizar la tabla
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: response.message,
+                                confirmButtonColor: '#dc3545',
+                                confirmButtonText: '<i class="fas fa-times me-2"></i>Cerrar'
+                            });
+                        }
+                    },
+                    error: function() {
+                        $('#inscribirModal').modal('hide');
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: 'Ocurrió un error al procesar la solicitud.',
+                            confirmButtonColor: '#dc3545',
+                            confirmButtonText: '<i class="fas fa-times me-2"></i>Cerrar'
+                        });
+                    }
+                });
+            });
+
+            $('#btnComprobante').on('click', function() {
+                 window.print();
+            });
+            $('#btnPDF').on('click', function() {
+                table.button(0).trigger();
+            });
+             $('#btnPrint').on('click', function() {
+                table.button(1).trigger();
+            });
+        });
+    </script>
+}

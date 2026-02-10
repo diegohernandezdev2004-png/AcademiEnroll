@@ -1,0 +1,679 @@
+﻿@model IEnumerable<AcademiEnroll.Models.Usuario>
+
+@{
+    ViewData["Title"] = "Mi Comunidad Académica";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Estilos {
+    <style>
+        /* Encabezado con Propósito Conectivo */
+        .page-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 3rem 2rem;
+            border-radius: 0 0 1.5rem 1.5rem;
+            margin: -1.5rem -1.5rem 2rem -1.5rem;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .page-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        .page-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 300;
+            max-width: 600px;
+        }
+
+        /* Buscador y Filtros */
+        .controls-bar {
+            background: white;
+            padding: 1rem 1.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .search-container {
+            position: relative;
+            flex-grow: 1;
+            max-width: 400px;
+        }
+
+        .search-input {
+            width: 100%;
+            border: 2px solid #e9ecef;
+            border-radius: 2rem;
+            padding: 0.75rem 1rem 0.75rem 2.8rem;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #adb5bd;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-filter {
+            border: 1px solid #e9ecef;
+            background: white;
+            color: #6c757d;
+            border-radius: 2rem;
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .btn-filter:hover, .btn-filter.active {
+            background: #f8f9fa;
+            color: #667eea;
+            border-color: #667eea;
+        }
+
+        .btn-add-user {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 2rem;
+            padding: 0.6rem 1.5rem;
+            font-weight: 600;
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
+            transition: all 0.3s;
+        }
+
+        .btn-add-user:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+
+        /* Grid de Usuarios */
+        .users-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        /* Tarjeta de Contacto */
+        .contact-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid transparent;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .contact-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+            border-color: rgba(102, 126, 234, 0.3);
+        }
+
+        .avatar-container {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #e9ecef 0%, #f8f9fa 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #6c757d;
+            flex-shrink: 0;
+            position: relative;
+        }
+
+        /* Indicador de estado */
+        .status-indicator {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 2px solid white;
+        }
+
+        .status-online { background-color: #10b981; } /* Verde suave */
+        .status-offline { background-color: #d1d5db; }
+
+        .contact-info {
+            flex-grow: 1;
+        }
+
+        .contact-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #212529;
+            margin-bottom: 0.2rem;
+            line-height: 1.2;
+        }
+
+        .contact-role {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .role-badge {
+            font-size: 0.7rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .role-admin { background-color: #e0e7ff; color: #4338ca; }
+        .role-docente { background-color: #dbeafe; color: #1e40af; } /* Azul elegante */
+        .role-estudiante { background-color: #d1fae5; color: #065f46; } /* Verde */
+
+        .contact-email {
+            font-size: 0.8rem;
+            color: #9ca3af;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 180px;
+        }
+
+        /* Icono traslúcido de fondo */
+        .bg-icon {
+            position: absolute;
+            right: -10px;
+            bottom: -10px;
+            font-size: 4rem;
+            opacity: 0.05;
+            transform: rotate(-15deg);
+            pointer-events: none;
+        }
+
+        /* Botón de mensaje (hover action) */
+        .card-actions {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .contact-card:hover .card-actions {
+            opacity: 1;
+        }
+
+        .btn-icon-action {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .btn-msg { background-color: #667eea; color: white; }
+        .btn-msg:hover { background-color: #5a6fd6; }
+        
+        .btn-edit-card { background-color: #f3f4f6; color: #4b5563; }
+        .btn-edit-card:hover { background-color: #e5e7eb; color: #1f2937; }
+        
+        .btn-delete-card { background-color: #fee2e2; color: #ef4444; }
+        .btn-delete-card:hover { background-color: #fecaca; color: #dc2626; }
+
+        /* Footer y Disclaimer */
+        .directory-footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid #e9ecef;
+            color: #adb5bd;
+        }
+
+        .disclaimer-text {
+            font-size: 0.9rem;
+            color: #6c757d;
+            margin-bottom: 0.5rem;
+        }
+
+        .copyright-text {
+            font-size: 0.75rem;
+        }
+
+        /* Modo Oscuro ajustes específicos */
+        body.dark-mode .page-header {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        body.dark-mode .controls-bar {
+            background-color: #16213e;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        body.dark-mode .search-input {
+            background-color: #0f3460;
+            border-color: #1a1a2e;
+            color: #eee;
+        }
+        
+        body.dark-mode .btn-filter {
+            background-color: #0f3460;
+            border-color: #1a1a2e;
+            color: #aaa;
+        }
+        
+        body.dark-mode .btn-filter:hover, body.dark-mode .btn-filter.active {
+            background-color: #1a1a2e;
+            color: #667eea;
+        }
+        
+        body.dark-mode .contact-card {
+            background-color: #16213e;
+            border-color: #0f3460;
+        }
+        
+        body.dark-mode .contact-card:hover {
+            background-color: #1a1a2e;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+            border-color: #667eea;
+        }
+        
+        body.dark-mode .contact-name { color: #eee; }
+        body.dark-mode .avatar-container { background: #0f3460; color: #aaa; }
+        body.dark-mode .bg-icon { opacity: 0.1; color: #fff; }
+        
+        body.dark-mode .role-admin { background-color: rgba(67, 56, 202, 0.2); color: #a5b4fc; }
+        body.dark-mode .role-docente { background-color: rgba(30, 64, 175, 0.2); color: #93c5fd; }
+        body.dark-mode .role-estudiante { background-color: rgba(6, 95, 70, 0.2); color: #6ee7b7; }
+        body.dark-mode .btn-edit-card { background-color: #0f3460; color: #9ca3af; }
+        body.dark-mode .btn-edit-card:hover { background-color: #1a1a2e; color: #eee; }
+        body.dark-mode .btn-delete-card { background-color: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+
+    </style>
+}
+
+<!-- Encabezado con Propósito Conectivo -->
+<div class="page-header">
+    <div class="container">
+        <h1 class="page-title">Mi Comunidad Académica</h1>
+        <p class="page-subtitle">Conecta con tus compañeros de clase y contacta a tus docentes para resolver dudas.</p>
+    </div>
+</div>
+
+<div class="container" style="margin-top: -3rem; position: relative; z-index: 2;">
+    <!-- Barra de Controles: Buscador y Filtros -->
+    <div class="controls-bar">
+        <div class="search-container">
+            <i class="fas fa-search search-icon"></i>
+            <input type="text" id="searchInput" class="search-input" placeholder="Buscar por nombre, correo o rol...">
+        </div>
+        
+        <div class="filter-group">
+            <button class="btn-filter active" data-filter="all">Todos</button>
+            <button class="btn-filter" data-filter="Docente">Docentes</button>
+            <button class="btn-filter" data-filter="Estudiante">Estudiantes</button>
+            <button class="btn-filter" data-filter="Administrador">Admin</button>
+        </div>
+
+        @if (User.IsInRole("Administrador"))
+        {
+            <a asp-action="Create" class="btn-add-user">
+                <i class="fas fa-plus me-2"></i>Nuevo Miembro
+            </a>
+        }
+    </div>
+
+    <!-- Grid de Usuarios (Tarjetas) -->
+    <div class="users-grid" id="usersGrid">
+        @foreach (var item in Model)
+        {
+            var roleClass = item.Rol switch {
+                "Administrador" => "role-admin",
+                "Docente" => "role-docente",
+                "Estudiante" => "role-estudiante",
+                _ => "role-estudiante"
+            };
+
+            var iconClass = item.Rol switch {
+                "Administrador" => "fa-user-shield",
+                "Docente" => "fa-chalkboard-teacher",
+                "Estudiante" => "fa-users",
+                _ => "fa-user"
+            };
+            
+            var roleLabel = item.Rol switch {
+                "Docente" => "Profesor",
+                "Estudiante" => "Compañero",
+                _ => item.Rol
+            };
+
+            // Simulación de estado de conexión (random para demo visual)
+            var isOnline = new Random(item.IdUsuario).Next(2) == 0; 
+            var statusClass = isOnline ? "status-online" : "status-offline";
+            var statusText = isOnline ? "En línea ahora" : "Activo recientemente";
+            var statusColor = isOnline ? "#10b981" : "#9ca3af";
+
+            <div class="contact-card user-item" data-role="@item.Rol" data-name="@item.Nombre.ToLower()" data-email="@item.Correo.ToLower()">
+                <!-- Icono de fondo traslúcido -->
+                <i class="fas @iconClass bg-icon"></i>
+
+                <!-- Avatar con indicador de estado -->
+                <div class="avatar-container">
+                    <span style="font-weight:700;">@item.Nombre.Substring(0, 1).ToUpper()</span>
+                    <div class="status-indicator @statusClass" title="@statusText"></div>
+                </div>
+
+                <div class="contact-info">
+                    <div class="contact-name">@item.Nombre</div>
+                    <div class="contact-role">
+                        <span class="role-badge @roleClass">@roleLabel</span>
+                        <span style="font-size: 0.75rem; color: @statusColor;">@statusText</span>
+                    </div>
+                    <div class="contact-email">
+                        <i class="far fa-envelope me-1"></i> @item.Correo
+                    </div>
+                </div>
+
+                <!-- Botones de acción flotantes -->
+                <div class="card-actions">
+                     <button class="btn-icon-action btn-msg" title="Enviar Mensaje" data-id="@item.IdUsuario" data-name="@item.Nombre">
+                        <i class="fas fa-comment-dots"></i>
+                    </button>
+                    @if (User.IsInRole("Administrador"))
+                    {
+                        <button class="btn-icon-action btn-edit-card btn-edit" data-id="@item.IdUsuario" title="Editar">
+                            <i class="fas fa-pencil-alt"></i>
+                        </button>
+                        <button class="btn-icon-action btn-delete-card btn-delete" data-id="@item.IdUsuario" title="Eliminar">
+                            <i class="far fa-trash-alt"></i>
+                        </button>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+
+    <!-- Footer del Directorio -->
+    <div class="directory-footer">
+        <p class="disclaimer-text">
+            <i class="fas fa-shield-alt me-1"></i>
+            Este directorio es para fines exclusivamente académicos. Respeta la privacidad de tus compañeros.
+        </p>
+        <p class="copyright-text">© 2024 - AcademiEnroll | Sistema de Gestión Académica</p>
+    </div>
+</div>
+
+@Html.AntiForgeryToken()
+
+<!-- Modal para Enviar Mensaje -->
+<div class="modal fade" id="msgModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="fas fa-paper-plane me-2"></i>Enviar Mensaje</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="msgForm">
+                <div class="modal-body">
+                    <input type="hidden" id="msg_IdDestinatario" name="IdDestinatario" />
+                    <div class="mb-3">
+                        <label class="form-label">Para:</label>
+                        <input type="text" class="form-control" id="msg_NombreDestinatario" readonly />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Asunto</label>
+                        <input type="text" class="form-control" name="Asunto" required placeholder="Ej: Consulta sobre tarea..." />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Mensaje</label>
+                        <textarea class="form-control" name="Contenido" rows="4" required placeholder="Escribe tu mensaje aquí..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane me-1"></i> Enviar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para Editar Usuario (Manteniendo funcionalidad original) -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-edit me-2"></i>Editar Perfil</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="editForm">
+                <div class="modal-body">
+                    <input type="hidden" id="edit_IdUsuario" name="IdUsuario" />
+                    <div class="mb-3">
+                        <label class="form-label">Nombre Completo</label>
+                        <input type="text" class="form-control" id="edit_Nombre" name="Nombre" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Correo Institucional</label>
+                        <input type="email" class="form-control" id="edit_Correo" name="Correo" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Rol en la Comunidad</label>
+                        <select class="form-select" id="edit_Rol" name="Rol" required>
+                            <option value="Administrador">Administrador</option>
+                            <option value="Docente">Docente</option>
+                            <option value="Estudiante">Estudiante</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Contraseña (Opcional)</label>
+                        <input type="password" class="form-control" id="edit_Clave" name="Clave" placeholder="Dejar en blanco para no cambiar" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary" style="background: #667eea; border:none;">Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        $(document).ready(function () {
+            
+            // Lógica de Filtrado y Búsqueda en tiempo real (Client-side)
+            const $cards = $('.user-item');
+
+            function filterCards() {
+                const searchTerm = $('#searchInput').val().toLowerCase();
+                const filterRole = $('.btn-filter.active').data('filter');
+
+                $cards.each(function() {
+                    const $card = $(this);
+                    const name = $card.data('name');
+                    const email = $card.data('email');
+                    const role = $card.data('role');
+
+                    const matchesSearch = name.includes(searchTerm) || email.includes(searchTerm);
+                    const matchesRole = filterRole === 'all' || role === filterRole;
+
+                    if (matchesSearch && matchesRole) {
+                        $card.fadeIn(200);
+                    } else {
+                        $card.fadeOut(200);
+                    }
+                });
+            }
+
+            // Evento Buscador
+            $('#searchInput').on('keyup', filterCards);
+
+            // Evento Botones de Filtro
+            $('.btn-filter').click(function() {
+                $('.btn-filter').removeClass('active');
+                $(this).addClass('active');
+                filterCards();
+            });
+
+            // --- Lógica de Modales y AJAX (Mantenida y adaptada) ---
+
+            // Botón Editar
+            $(document).on('click', '.btn-edit', function () {
+                var usuarioId = $(this).data('id');
+                $.ajax({
+                    url: '@Url.Action("GetUserDetails", "Usuario")',
+                    type: 'GET',
+                    data: { id: usuarioId },
+                    success: function (data) {
+                        $('#edit_IdUsuario').val(data.idUsuario);
+                        $('#edit_Nombre').val(data.nombre);
+                        $('#edit_Correo').val(data.correo);
+                        $('#edit_Rol').val(data.rol);
+                        $('#edit_Clave').val('');
+                        $('#editModal').modal('show');
+                    },
+                    error: function () {
+                        Swal.fire('Error', 'No se pudieron cargar los datos', 'error');
+                    }
+                });
+            });
+
+            // Guardar Edición
+            $('#editForm').on('submit', function (e) {
+                e.preventDefault();
+                $.ajax({
+                    url: '@Url.Action("UpdateUserModal", "Usuario")',
+                    type: 'POST',
+                    data: $(this).serialize() + '&__RequestVerificationToken=' + $('input[name="__RequestVerificationToken"]').val(),
+                    success: function (res) {
+                        $('#editModal').modal('hide');
+                        if (res.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Actualizado',
+                                text: 'El perfil se actualizó correctamente',
+                                timer: 1500,
+                                showConfirmButton: false
+                            }).then(() => location.reload());
+                        } else {
+                            Swal.fire('Error', res.message, 'error');
+                        }
+                    }
+                });
+            });
+
+            // Botón Eliminar
+            $(document).on('click', '.btn-delete', function () {
+                var usuarioId = $(this).data('id');
+                Swal.fire({
+                    title: '¿Estás seguro?',
+                    text: "Se eliminará este miembro de la comunidad.",
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonColor: '#ef4444',
+                    cancelButtonColor: '#6b7280',
+                    confirmButtonText: 'Sí, eliminar'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: '@Url.Action("DeleteUserConfirmed", "Usuario")',
+                            type: 'POST',
+                            data: { 
+                                id: usuarioId, 
+                                __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() 
+                            },
+                            success: function (res) {
+                                if (res.success) {
+                                    Swal.fire({
+                                        icon: 'success', title: 'Eliminado', text: res.message, timer: 1500, showConfirmButton: false
+                                    }).then(() => location.reload());
+                                } else {
+                                    Swal.fire('Error', res.message, 'error');
+                                }
+                            }
+                        });
+                    }
+                });
+            });
+
+            // Botón Mensaje (Con funcionalidad real)
+            $(document).on('click', '.btn-msg', function() {
+                var id = $(this).data('id');
+                var nombre = $(this).data('name');
+                
+                $('#msg_IdDestinatario').val(id);
+                $('#msg_NombreDestinatario').val(nombre);
+                $('#msgForm')[0].reset();
+                $('#msgModal').modal('show');
+            });
+
+            // Enviar Mensaje AJAX
+            $('#msgForm').on('submit', function(e) {
+                e.preventDefault();
+                $.ajax({
+                    url: '@Url.Action("Enviar", "Mensajes")',
+                    type: 'POST',
+                    data: $(this).serialize(),
+                    success: function(res) {
+                        $('#msgModal').modal('hide');
+                        if (res.success) {
+                            Swal.fire('¡Enviado!', res.message, 'success');
+                        } else {
+                            Swal.fire('Error', res.message, 'error');
+                        }
+                    },
+                    error: function() {
+                        Swal.fire('Error', 'No se pudo enviar el mensaje', 'error');
+                    }
+                });
+            });
+
+        });
+    </script>
+}

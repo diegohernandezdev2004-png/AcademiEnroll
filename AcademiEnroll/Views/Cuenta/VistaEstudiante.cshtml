@@ -1,0 +1,221 @@
+@{
+    ViewData["Title"] = "Panel del Estudiante";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Estilos {
+    <style>
+        /* Encabezado con Bienvenida */
+        .student-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 3rem 0 4rem 0;
+            margin: -1.5rem -1.5rem 2rem -1.5rem;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Círculos decorativos de fondo */
+        .student-header::before,
+        .student-header::after {
+            content: '';
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            z-index: 1;
+        }
+        
+        .student-header::before {
+            width: 300px;
+            height: 300px;
+            top: -100px;
+            right: -50px;
+        }
+        
+        .student-header::after {
+            width: 150px;
+            height: 150px;
+            bottom: 20px;
+            left: 10%;
+        }
+
+        .header-content {
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .welcome-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        .welcome-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            font-weight: 300;
+        }
+
+        /* Grid de Accesos Rápidos */
+        .dashboard-menu {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: -3rem; /* Superposición con el header */
+            position: relative;
+            z-index: 3;
+            padding: 0 1rem;
+        }
+
+        .menu-card {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            text-align: center;
+            text-decoration: none;
+            color: #495057;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            border: 1px solid rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+
+        .menu-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.2);
+            color: #667eea;
+        }
+
+        .icon-circle {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+            font-size: 2rem;
+            color: #6c757d;
+        }
+
+        .menu-card:hover .icon-circle {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-desc {
+            font-size: 0.9rem;
+            color: #adb5bd;
+            line-height: 1.5;
+        }
+        
+        /* Footer Motivacional */
+        .quote-section {
+            text-align: center;
+            margin-top: 4rem;
+            padding: 2rem;
+            color: #6c757d;
+            border-top: 1px solid #e9ecef;
+        }
+        
+        .quote-text {
+            font-style: italic;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .quote-author {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        /* Modo Oscuro compatibilidad */
+        body.dark-mode .student-header {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        body.dark-mode .menu-card {
+            background-color: #16213e;
+            border-color: #0f3460;
+            color: #eee;
+        }
+        
+        body.dark-mode .menu-card:hover {
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            border-color: #667eea;
+            color: #667eea;
+        }
+        
+        body.dark-mode .icon-circle {
+            background: #0f3460;
+            color: #a5b4fc;
+        }
+        
+        body.dark-mode .card-desc {
+            color: #9ca3af;
+        }
+
+    </style>
+}
+
+<!-- Header -->
+<div class="student-header">
+    <div class="container header-content">
+        <h1 class="welcome-title">Bienvenido, @User.Identity.Name</h1>
+        <p class="welcome-subtitle">Tu portal académico personal. Gestiona tus cursos y notas desde aquí.</p>
+    </div>
+</div>
+
+<!-- Menú Principal -->
+<div class="container">
+    <div class="dashboard-menu">
+        <!-- Tarjeta Inscripción -->
+        <a href="@Url.Action("Index", "Inscripcion")" class="menu-card">
+            <div class="icon-circle">
+                <i class="fas fa-book-open"></i>
+            </div>
+            <h3 class="card-title">Inscripción de Materias</h3>
+            <p class="card-desc">Explora la oferta académica y matricula tus materias para el próximo periodo.</p>
+        </a>
+
+        <!-- Tarjeta Notas -->
+        <a href="@Url.Action("Index", "Nota")" class="menu-card">
+            <div class="icon-circle">
+                <i class="fas fa-graduation-cap"></i>
+            </div>
+            <h3 class="card-title">Mis Calificaciones</h3>
+            <p class="card-desc">Consulta tu historial académico, notas parciales y promedio acumulado.</p>
+        </a>
+
+        <!-- Tarjeta Perfil -->
+        <a href="@Url.Action("Perfil", "Cuenta")" class="menu-card">
+            <div class="icon-circle">
+                <i class="fas fa-user-circle"></i>
+            </div>
+            <h3 class="card-title">Mi Perfil</h3>
+            <p class="card-desc">Actualiza tus datos personales, contraseña y preferencias de cuenta.</p>
+        </a>
+    </div>
+
+    <!-- Frase Motivacional -->
+    <div class="quote-section">
+        <p class="quote-text">"La educación es el arma más poderosa que puedes usar para cambiar el mundo."</p>
+        <span class="quote-author">- Nelson Mandela</span>
+    </div>
+</div>

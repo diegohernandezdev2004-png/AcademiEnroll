@@ -1,0 +1,314 @@
+﻿@model AcademiEnroll.Models.Materia
+
+@{
+    ViewData["Title"] = "Nueva Materia";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Estilos {
+    <style>
+        .breadcrumb-custom { background-color: transparent; padding: 0.5rem 0; margin-bottom: 1.5rem; font-size: 0.875rem; }
+        .breadcrumb-custom .breadcrumb-item a { color: #0d6efd; text-decoration: none; }
+        .breadcrumb-custom .breadcrumb-item a:hover { text-decoration: underline; }
+        .breadcrumb-custom .breadcrumb-item i { color: #0d6efd; margin-right: 4px; }
+        .breadcrumb-custom .breadcrumb-item + .breadcrumb-item::before { content: "›"; color: #6c757d; font-size: 1.2rem; }
+        
+        .card-custom { border: none; box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075); border-radius: 0.5rem; margin-bottom: 1.5rem; }
+        .card-header-custom { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-radius: 0.5rem 0.5rem 0 0 !important; padding: 1.25rem; }
+        
+        .form-section { background-color: #f8f9fa; padding: 1.5rem; border-radius: 0.5rem; margin-bottom: 1.5rem; }
+        .form-section-title { font-weight: 600; color: #495057; margin-bottom: 1rem; font-size: 1.1rem; display: flex; align-items: center; }
+        .form-section-title i { color: #667eea; margin-right: 0.5rem; font-size: 1.3rem; }
+        
+        /* Schedule Grid */
+        .schedule-grid { 
+            display: grid; 
+            grid-template-columns: 80px repeat(7, 1fr); 
+            gap: 0; 
+            margin-top: 1rem; 
+            background: white; 
+            border-radius: 0.5rem; 
+            overflow: hidden; 
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        .schedule-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 0.75rem 0.5rem; text-align: center; font-weight: 600; font-size: 0.8rem; border-right: 1px solid rgba(255,255,255,0.2); position: sticky; top: 0; z-index: 10; }
+        .schedule-header:last-child { border-right: none; }
+        .schedule-time { background-color: #f8f9fa; padding: 0.5rem 0.25rem; text-align: center; font-weight: 500; font-size: 0.7rem; color: #495057; border-right: 1px solid #dee2e6; border-bottom: 1px solid #dee2e6; position: sticky; left: 0; z-index: 5; }
+        .schedule-cell { padding: 0.35rem; border-right: 1px solid #e9ecef; border-bottom: 1px solid #e9ecef; cursor: pointer; transition: all 0.2s; position: relative; min-height: 35px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; }
+        .schedule-cell:hover { background-color: #e7f1ff; }
+        .schedule-cell.selected { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; font-weight: 600; }
+        .schedule-cell.occupied { background-color: #ffe5e5; cursor: not-allowed; }
+        .schedule-cell.occupied:hover { background-color: #ffcccc; }
+        
+        .time-range-display { background: linear-gradient(135deg, #17a2b8 0%, #138496 100%); color: white; padding: 1rem; border-radius: 0.5rem; margin-top: 1rem; font-weight: 500; text-align: center; }
+        .time-range-display i { margin-right: 0.5rem; }
+        
+        .btn-primary-custom { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; color: white; padding: 0.75rem 2rem; border-radius: 0.375rem; font-weight: 500; transition: all 0.3s; box-shadow: 0 0.25rem 0.5rem rgba(102, 126, 234, 0.3); }
+        .btn-primary-custom:hover { transform: translateY(-2px); box-shadow: 0 0.5rem 1rem rgba(102, 126, 234, 0.4); }
+        
+        .alert-custom { border-left: 4px solid #dc3545; background-color: #f8d7da; color: #721c24; padding: 1rem; border-radius: 0.375rem; margin-bottom: 1rem; }
+    </style>
+}
+
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb breadcrumb-custom">
+        <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")"><i class="fas fa-home"></i> Inicio</a></li>
+        <li class="breadcrumb-item"><a href="@Url.Action("Index", "Materias")"><i class="fas fa-book"></i> Materias</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Nueva Materia</li>
+    </ol>
+</nav>
+
+<!-- Card Principal -->
+<div class="card card-custom">
+    <div class="card-header-custom">
+        <h4 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Agregar Nueva Materia</h4>
+    </div>
+    
+    <div class="card-body p-4">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert-custom"></div>
+            
+            <!-- Información Básica -->
+            <div class="form-section">
+                <div class="form-section-title">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Información Básica</span>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Nombre" class="form-label"><i class="fas fa-book me-2"></i>Nombre de la Materia</label>
+                        <input asp-for="Nombre" class="form-control" placeholder="Ej: Matemáticas Avanzadas" />
+                        <span asp-validation-for="Nombre" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Codigo" class="form-label"><i class="fas fa-barcode me-2"></i>Código de Materia</label>
+                        <input asp-for="Codigo" class="form-control" placeholder="Ej: MAT-101" />
+                        <span asp-validation-for="Codigo" class="text-danger"></span>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="IdDocente" class="form-label"><i class="fas fa-chalkboard-teacher me-2"></i>Docente Responsable</label>
+                        <select asp-for="IdDocente" class="form-select" asp-items="ViewBag.Docentes">
+                            <option value="">Seleccione un Docente</option>
+                        </select>
+                        <span asp-validation-for="IdDocente" class="text-danger"></span>
+                    </div>
+                    
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Aula" class="form-label"><i class="fas fa-door-open me-2"></i>Aula</label>
+                        <input asp-for="Aula" class="form-control" placeholder="Ej: A-101" />
+                        <span asp-validation-for="Aula" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="CupoMaximo" class="form-label"><i class="fas fa-users me-2"></i>Cupo Máximo</label>
+                        <input asp-for="CupoMaximo" class="form-control" type="number" min="1" placeholder="Ej: 30" />
+                        <span asp-validation-for="CupoMaximo" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Gestión de Horarios -->
+            <div class="form-section">
+                <div class="form-section-title">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Gestión de Horarios</span>
+                </div>
+                
+                <p class="text-muted mb-3">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Seleccione el día y las horas haciendo clic en la cuadrícula. <strong>Cada celda representa 30 minutos</strong>, 
+                    permitiendo crear clases de 1 hora, 1.5 horas, 2 horas, etc. El sistema validará automáticamente conflictos de horario.
+                </p>
+                
+                <div class="schedule-grid" id="scheduleGrid">
+                    <div class="schedule-header">Hora</div>
+                    <div class="schedule-header">Lunes</div>
+                    <div class="schedule-header">Martes</div>
+                    <div class="schedule-header">Miércoles</div>
+                    <div class="schedule-header">Jueves</div>
+                    <div class="schedule-header">Viernes</div>
+                    <div class="schedule-header">Sábado</div>
+                    <div class="schedule-header">Domingo</div>
+                </div>
+                
+                <div id="timeRangeDisplay" class="time-range-display" style="display: none;">
+                    <i class="fas fa-clock"></i>
+                    <span id="selectedSchedule">Seleccione un horario en la cuadrícula</span>
+                </div>
+                
+                <input type="hidden" asp-for="DiaSemana" id="DiaSemana" />
+                <input type="hidden" asp-for="HoraInicio" id="HoraInicio" />
+                <input type="hidden" asp-for="HoraFin" id="HoraFin" />
+            </div>
+            
+            <!-- Botones -->
+            <div class="d-flex justify-content-end gap-2 mt-4">
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="fas fa-times me-2"></i>Cancelar
+                </a>
+                <button type="submit" class="btn btn-primary-custom">
+                    <i class="fas fa-save me-2"></i>Guardar Materia
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        const days = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+        // Intervalos de 30 minutos
+        const hours = [
+            '07:00', '07:30', '08:00', '08:30', '09:00', '09:30', 
+            '10:00', '10:30', '11:00', '11:30', '12:00', '12:30',
+            '13:00', '13:30', '14:00', '14:30', '15:00', '15:30',
+            '16:00', '16:30', '17:00', '17:30', '18:00', '18:30',
+            '19:00', '19:30', '20:00'
+        ];
+        
+        let selectedCells = [];
+        let selectedDay = null;
+        
+        // Generar grid de horarios
+        function generateScheduleGrid() {
+            const grid = document.getElementById('scheduleGrid');
+            
+            hours.forEach((hour, hourIndex) => {
+                // Columna de hora
+                const timeCell = document.createElement('div');
+                timeCell.className = 'schedule-time';
+                timeCell.textContent = hour;
+                grid.appendChild(timeCell);
+                
+                // Celdas para cada día
+                days.forEach((day, dayIndex) => {
+                    const cell = document.createElement('div');
+                    cell.className = 'schedule-cell';
+                    cell.dataset.day = day;
+                    cell.dataset.hour = hour;
+                    cell.dataset.hourIndex = hourIndex;
+                    cell.dataset.dayIndex = dayIndex;
+                    
+                    cell.addEventListener('click', function() {
+                        handleCellClick(this);
+                    });
+                    
+                    grid.appendChild(cell);
+                });
+            });
+        }
+        
+        function handleCellClick(cell) {
+            const day = cell.dataset.day;
+            const hourIndex = parseInt(cell.dataset.hourIndex);
+            
+            // Si es un nuevo día, limpiar selección anterior
+            if (selectedDay && selectedDay !== day) {
+                clearSelection();
+            }
+            
+            selectedDay = day;
+            
+            // Toggle selección
+            if (cell.classList.contains('selected')) {
+                cell.classList.remove('selected');
+                const index = selectedCells.findIndex(c => c === cell);
+                if (index > -1) selectedCells.splice(index, 1);
+            } else {
+                cell.classList.add('selected');
+                selectedCells.push(cell);
+            }
+            
+            updateTimeRange();
+        }
+        
+        function clearSelection() {
+            selectedCells.forEach(cell => cell.classList.remove('selected'));
+            selectedCells = [];
+            selectedDay = null;
+        }
+        
+        function updateTimeRange() {
+            const display = document.getElementById('timeRangeDisplay');
+            const scheduleText = document.getElementById('selectedSchedule');
+            
+            if (selectedCells.length === 0) {
+                display.style.display = 'none';
+                document.getElementById('DiaSemana').value = '';
+                document.getElementById('HoraInicio').value = '';
+                document.getElementById('HoraFin').value = '';
+                return;
+            }
+            
+            // Ordenar celdas por índice de hora
+            selectedCells.sort((a, b) => parseInt(a.dataset.hourIndex) - parseInt(b.dataset.hourIndex));
+            
+            const firstCell = selectedCells[0];
+            const lastCell = selectedCells[selectedCells.length - 1];
+            
+            const startHour = firstCell.dataset.hour;
+            const endHourIndex = parseInt(lastCell.dataset.hourIndex) + 1;
+            
+            // Calcular hora de fin (agregar 30 minutos al último slot seleccionado)
+            let endHour;
+            if (endHourIndex < hours.length) {
+                endHour = hours[endHourIndex];
+            } else {
+                // Si es el último slot, agregar 30 minutos manualmente
+                const lastHourParts = lastCell.dataset.hour.split(':');
+                const lastHourNum = parseInt(lastHourParts[0]);
+                const lastMinNum = parseInt(lastHourParts[1]);
+                
+                let newMin = lastMinNum + 30;
+                let newHour = lastHourNum;
+                
+                if (newMin >= 60) {
+                    newMin = 0;
+                    newHour += 1;
+                }
+                
+                endHour = `${String(newHour).padStart(2, '0')}:${String(newMin).padStart(2, '0')}`;
+            }
+            
+            // Calcular duración
+            const startParts = startHour.split(':');
+            const endParts = endHour.split(':');
+            const startMinutes = parseInt(startParts[0]) * 60 + parseInt(startParts[1]);
+            const endMinutes = parseInt(endParts[0]) * 60 + parseInt(endParts[1]);
+            const durationMinutes = endMinutes - startMinutes;
+            const durationHours = Math.floor(durationMinutes / 60);
+            const durationMins = durationMinutes % 60;
+            
+            let durationText = '';
+            if (durationHours > 0) {
+                durationText += `${durationHours} hora${durationHours > 1 ? 's' : ''}`;
+            }
+            if (durationMins > 0) {
+                if (durationText) durationText += ' y ';
+                durationText += `${durationMins} minutos`;
+            }
+            
+            scheduleText.textContent = `${selectedDay}: ${startHour} - ${endHour} (${durationText})`;
+            display.style.display = 'block';
+            
+            document.getElementById('DiaSemana').value = selectedDay;
+            document.getElementById('HoraInicio').value = startHour;
+            document.getElementById('HoraFin').value = endHour;
+        }
+        
+        // Inicializar al cargar la página
+        document.addEventListener('DOMContentLoaded', function() {
+            generateScheduleGrid();
+        });
+    </script>
+}

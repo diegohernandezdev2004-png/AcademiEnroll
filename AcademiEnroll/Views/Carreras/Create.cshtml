@@ -1,0 +1,66 @@
+@model AcademiEnroll.Models.Carrera
+
+@{
+    ViewData["Title"] = "Crear Carrera";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm border-0 rounded-3 mt-4">
+            <div class="card-header bg-white py-3 border-0">
+                <h4 class="mb-0 text-primary">
+                    <i class="fas fa-plus-circle me-2"></i>Nueva Carrera
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <form asp-action="Create">
+                    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+                    
+                    <div class="form-floating mb-3">
+                        <input asp-for="Nombre" class="form-control" placeholder="Nombre de la carrera" />
+                        <label asp-for="Nombre"></label>
+                        <span asp-validation-for="Nombre" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-floating mb-3">
+                        <input asp-for="Codigo" class="form-control" placeholder="Código (ej. ISC-2023)" />
+                        <label asp-for="Codigo"></label>
+                        <span asp-validation-for="Codigo" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                    <label asp-for="Descripcion" class="form-label fw-bold"></label>
+                    <textarea asp-for="Descripcion" class="form-control form-control-lg" rows="3" placeholder="Descripción de la carrera"></textarea>
+                    <span asp-validation-for="Descripcion" class="text-danger"></span>
+                </div>
+
+                 <div class="mb-3">
+                    <label asp-for="IdFacultad" class="form-label fw-bold">Facultad</label>
+                    <select asp-for="IdFacultad" class="form-select form-control-lg">
+                        <option value="">Seleccione una facultad...</option>
+                         @if (ViewBag.Facultades != null)
+                        {
+                            foreach (var facultad in ViewBag.Facultades)
+                            {
+                                <option value="@facultad.IdFacultad">@facultad.Nombre</option>
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-save me-2"></i>Guardar Carrera
+                        </button>
+                        <a asp-action="Index" class="btn btn-light">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
